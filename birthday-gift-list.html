@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gift Grid — Birthday Registry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0713;
+    --panel:#120a22;
+    --panel-2:#180d2e;
+    --edge:#2b1a4d;
+    --magenta:#ff2d95;
+    --cyan:#00e5ff;
+    --violet:#b14dff;
+    --lime:#a6ff4d;
+    --gold:#ffd24d;
+    --ink:#f0e9ff;
+    --ink-dim:#9d8fc4;
+    --ink-faint:#6b5e93;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 600px at 15% -10%, rgba(177,77,255,.14), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(0,229,255,.10), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    line-height:1.5;
+    padding:22px 16px 80px;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  /* ---- Header ---- */
+  header{margin-bottom:22px}
+  .kicker{
+    font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--cyan);opacity:.85;margin-bottom:6px;
+  }
+  h1{
+    font-family:"Chakra Petch",sans-serif;font-weight:700;font-size:clamp(30px,7vw,46px);
+    line-height:1.02;letter-spacing:.5px;
+    background:linear-gradient(92deg,var(--magenta),var(--violet) 55%,var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 34px rgba(255,45,149,.25);
+  }
+  .sub{color:var(--ink-dim);font-size:13.5px;margin-top:4px;font-family:"Space Mono",monospace}
+
+  /* ---- Summary strip ---- */
+  .summary{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 24px;
+  }
+  .stat{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--edge);border-radius:14px;padding:12px 10px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .stat::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--magenta),transparent);opacity:.6}
+  .stat .n{font-family:"Space Mono",monospace;font-weight:700;font-size:22px;color:var(--ink);line-height:1}
+  .stat.spend .n{color:var(--lime)}
+  .stat.planned .n{color:var(--cyan)}
+  .stat .l{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-top:6px}
+
+  /* ---- Add person ---- */
+  .add-person{
+    display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;
+  }
+  input,button,textarea{font-family:inherit;font-size:15px}
+  .fld{
+    background:var(--panel);border:1px solid var(--edge);border-radius:11px;
+    color:var(--ink);padding:12px 14px;outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  .fld::placeholder{color:var(--ink-faint)}
+  .fld:focus{border-color:var(--magenta);box-shadow:0 0 0 3px rgba(255,45,149,.18)}
+  .add-person .name{flex:1 1 180px}
+  .add-person .date{flex:0 0 auto;color-scheme:dark}
+  .btn{
+    background:linear-gradient(180deg,var(--magenta),#d61478);border:none;color:#fff;
+    font-weight:600;border-radius:11px;padding:12px 18px;cursor:pointer;
+    letter-spacing:.02em;transition:transform .1s, filter .15s;white-space:nowrap;
+  }
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;border:1px solid var(--edge);color:var(--ink-dim);font-weight:500}
+  .btn.ghost:hover{border-color:var(--violet);color:var(--ink)}
+
+  /* ---- Person card ---- */
+  .person{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--edge);border-radius:18px;margin-bottom:16px;overflow:hidden;
+  }
+  .person-head{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;
+    user-select:none;
+  }
+  .badge{
+    flex:0 0 auto;width:60px;height:60px;border-radius:14px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;line-height:1;position:relative;
+    border:1px solid var(--edge);background:rgba(0,0,0,.25);
+  }
+  .badge .days{font-family:"Space Mono",monospace;font-weight:700;font-size:20px}
+  .badge .unit{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint);margin-top:2px}
+  .badge.soon{border-color:var(--magenta);box-shadow:0 0 18px rgba(255,45,149,.35)}
+  .badge.soon .days{color:var(--magenta)}
+  .badge.mid .days{color:var(--cyan)}
+  .badge.far .days{color:var(--ink-dim)}
+  .badge.nodate .days{font-size:22px;color:var(--ink-faint)}
+  .person-meta{flex:1 1 auto;min-width:0}
+  .person-meta .nm{font-family:"Chakra Petch",sans-serif;font-weight:600;font-size:19px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .person-meta .dt{font-size:12px;color:var(--ink-dim);font-family:"Space Mono",monospace;margin-top:2px}
+  .person-meta .roll{font-size:11px;color:var(--ink-faint);margin-top:3px}
+  .roll b{color:var(--lime);font-family:"Space Mono",monospace}
+  .roll i{color:var(--cyan);font-style:normal;font-family:"Space Mono",monospace}
+  .chev{flex:0 0 auto;color:var(--ink-faint);transition:transform .2s;font-size:13px}
+  .person.open .chev{transform:rotate(90deg)}
+
+  .person-body{display:none;padding:0 18px 18px;border-top:1px solid var(--edge)}
+  .person.open .person-body{display:block}
+
+  /* ---- Gift rows ---- */
+  .gift{
+    display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px dashed rgba(107,94,147,.28);
+  }
+  .gift:last-of-type{border-bottom:none}
+  .check{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--edge);
+    background:transparent;cursor:pointer;margin-top:2px;display:flex;align-items:center;justify-content:center;
+    transition:.15s;padding:0;
+  }
+  .check:hover{border-color:var(--lime)}
+  .check.on{background:var(--lime);border-color:var(--lime)}
+  .check.on::after{content:"✓";color:#0a0713;font-weight:700;font-size:14px}
+  .gift-main{flex:1 1 auto;min-width:0}
+  .gift-title{font-size:15px;color:var(--ink);word-break:break-word}
+  .gift.done .gift-title{text-decoration:line-through;color:var(--ink-faint)}
+  .gift-note{font-size:12px;color:var(--ink-dim);margin-top:2px;word-break:break-word}
+  .gift-note a{color:var(--cyan)}
+  .gift-cost{flex:0 0 auto;font-family:"Space Mono",monospace;font-size:14px;color:var(--gold);
+    white-space:nowrap;margin-top:1px}
+  .gift.done .gift-cost{color:var(--ink-faint)}
+  .gift-del{flex:0 0 auto;background:none;border:none;color:var(--ink-faint);cursor:pointer;
+    font-size:16px;padding:0 4px;line-height:1;margin-top:1px}
+  .gift-del:hover{color:var(--magenta)}
+
+  .add-gift{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+  .add-gift .g-name{flex:1 1 150px;padding:9px 12px;font-size:14px}
+  .add-gift .g-cost{flex:0 0 92px;padding:9px 12px;font-size:14px}
+  .add-gift .g-note{flex:1 1 100%;padding:9px 12px;font-size:14px}
+  .add-gift .btn{padding:9px 14px;font-size:14px}
+  .person-tools{display:flex;justify-content:flex-end;margin-top:14px}
+  .person-tools .btn.ghost{padding:7px 12px;font-size:12.5px}
+
+  /* ---- Empty ---- */
+  .empty{
+    text-align:center;padding:46px 20px;color:var(--ink-faint);
+    border:1px dashed var(--edge);border-radius:18px;
+  }
+  .empty .big{font-family:"Chakra Petch",sans-serif;font-size:19px;color:var(--ink-dim);margin-bottom:6px}
+  .empty .small{font-size:13px}
+
+  footer{text-align:center;margin-top:34px;font-size:11px;color:var(--ink-faint);
+    font-family:"Space Mono",monospace;letter-spacing:.06em}
+  .warn{text-align:center;font-size:11px;color:var(--gold);margin-top:8px;display:none;
+    font-family:"Space Mono",monospace}
+
+  @media (max-width:480px){
+    .summary{grid-template-columns:repeat(2,1fr)}
+    .badge{width:52px;height:52px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">// gift grid · v1</div>
+    <h1>Birthday Registry</h1>
+    <div class="sub">who's next, what to get, what's already sorted.</div>
+  </header>
+
+  <div class="summary">
+    <div class="stat"><div class="n" id="s-people">0</div><div class="l">People</div></div>
+    <div class="stat"><div class="n" id="s-ideas">0</div><div class="l">Ideas</div></div>
+    <div class="stat planned"><div class="n" id="s-planned">$0</div><div class="l">Planned</div></div>
+    <div class="stat spend"><div class="n" id="s-spent">$0</div><div class="l">Bought</div></div>
+  </div>
+
+  <div class="add-person">
+    <input class="fld name" id="p-name" placeholder="Add a person…" maxlength="40">
+    <input class="fld date" id="p-date" type="date" title="Birthday (optional)">
+    <button class="btn" id="p-add">Add</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+    <button class="btn ghost" id="export">Export list</button>
+    <button class="btn ghost" id="import">Import list</button>
+    <input type="file" id="import-file" accept=".json" style="display:none">
+  </div>
+
+  <footer>saved locally on this device · nothing leaves your browser</footer>
+  <div class="warn" id="warn">⚠ storage unavailable in preview — download this file &amp; open it to save your list permanently.</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "giftGrid.v1";
+  var canSave = true;
+  var state = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : { people: [] };
+    }catch(e){ canSave = false; return { people: [] }; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ canSave = false; document.getElementById("warn").style.display = "block"; }
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function money(n){
+    n = Number(n)||0;
+    return "$" + (n % 1 === 0 ? n.toLocaleString() : n.toFixed(2));
+  }
+
+  // Days until next occurrence of a MM-DD (ignores year)
+  function daysUntil(dateStr){
+    if(!dateStr) return null;
+    var parts = dateStr.split("-");            // yyyy-mm-dd
+    if(parts.length < 3) return null;
+    var mo = parseInt(parts[1],10) - 1, da = parseInt(parts[2],10);
+    var today = new Date(); today.setHours(0,0,0,0);
+    var next = new Date(today.getFullYear(), mo, da);
+    if(next < today) next.setFullYear(today.getFullYear() + 1);
+    return Math.round((next - today) / 86400000);
+  }
+  function fmtDate(dateStr){
+    if(!dateStr) return "no date set";
+    var p = dateStr.split("-");
+    var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    return months[parseInt(p[1],10)-1] + " " + parseInt(p[2],10);
+  }
+  function badgeClass(d){
+    if(d === null) return "nodate";
+    if(d <= 14) return "soon";
+    if(d <= 45) return "mid";
+    return "far";
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  // linkify a note: turn bare urls into links, escape the rest
+  function noteHtml(s){
+    if(!s) return "";
+    var out = "", re = /(https?:\/\/[^\s]+)/g, last = 0, m;
+    while((m = re.exec(s))){
+      out += esc(s.slice(last, m.index));
+      out += '<a href="'+esc(m[0])+'" target="_blank" rel="noopener">link ↗</a>';
+      last = m.index + m[0].length;
+    }
+    out += esc(s.slice(last));
+    return out;
+  }
+
+  var listEl = document.getElementById("list");
+
+  function render(){
+    // summary
+    var people = state.people.length, ideas = 0, planned = 0, spent = 0;
+    state.people.forEach(function(p){
+      p.gifts.forEach(function(g){
+        ideas++;
+        var c = Number(g.cost)||0;
+        planned += c;
+        if(g.done) spent += c;
+      });
+    });
+    document.getElementById("s-people").textContent = people;
+    document.getElementById("s-ideas").textContent = ideas;
+    document.getElementById("s-planned").textContent = money(planned);
+    document.getElementById("s-spent").textContent = money(spent);
+
+    // sort by soonest birthday; no-date people last
+    var order = state.people.map(function(p, i){
+      var d = daysUntil(p.date);
+      return { p:p, i:i, d: d === null ? 99999 : d };
+    }).sort(function(a,b){ return a.d - b.d; });
+
+    if(!state.people.length){
+      listEl.innerHTML = '<div class="empty"><div class="big">No one here yet</div>'+
+        '<div class="small">Add a person above to start tracking gift ideas.</div></div>';
+      return;
+    }
+
+    listEl.innerHTML = order.map(function(o){
+      var p = o.p, d = daysUntil(p.date), bc = badgeClass(d);
+      var badgeInner = d === null
+        ? '<div class="days">—</div><div class="unit">no date</div>'
+        : (d === 0
+            ? '<div class="days">0</div><div class="unit">today!</div>'
+            : '<div class="days">'+d+'</div><div class="unit">'+(d===1?"day":"days")+'</div>');
+
+      var pPlanned = 0, pBought = 0, bought = 0, total = p.gifts.length;
+      p.gifts.forEach(function(g){ var c=Number(g.cost)||0; pPlanned+=c; if(g.done){pBought+=c;bought++;} });
+
+      var gifts = p.gifts.map(function(g){
+        return '<div class="gift'+(g.done?" done":"")+'" data-p="'+p.id+'" data-g="'+g.id+'">'+
+          '<button class="check'+(g.done?" on":"")+'" data-act="toggle" aria-label="Mark bought"></button>'+
+          '<div class="gift-main"><div class="gift-title">'+esc(g.name)+'</div>'+
+          (g.note? '<div class="gift-note">'+noteHtml(g.note)+'</div>' : '')+'</div>'+
+          (g.cost? '<div class="gift-cost">'+money(g.cost)+'</div>' : '')+
+          '<button class="gift-del" data-act="delgift" aria-label="Delete gift">✕</button></div>';
+      }).join("");
+
+      return '<div class="person'+(p.open?" open":"")+'" data-p="'+p.id+'">'+
+        '<div class="person-head" data-act="expand">'+
+          '<div class="badge '+bc+'">'+badgeInner+'</div>'+
+          '<div class="person-meta">'+
+            '<div class="nm">'+esc(p.name)+'</div>'+
+            '<div class="dt">'+fmtDate(p.date)+'</div>'+
+            '<div class="roll">'+bought+'/'+total+' sorted · planned <b>'+money(pPlanned)+'</b> · bought <i>'+money(pBought)+'</i></div>'+
+          '</div>'+
+          '<div class="chev">▶</div>'+
+        '</div>'+
+        '<div class="person-body">'+
+          (gifts || '<div style="padding:14px 0;color:var(--ink-faint);font-size:13px">No gift ideas yet — add one below.</div>')+
+          '<div class="add-gift">'+
+            '<input class="fld g-name" placeholder="Gift idea…" maxlength="80">'+
+            '<input class="fld g-cost" type="number" min="0" step="1" placeholder="$ est.">'+
+            '<input class="fld g-note" placeholder="Note or paste a link (optional)" maxlength="200">'+
+            '<button class="btn" data-act="addgift">Add gift</button>'+
+          '</div>'+
+          '<div class="person-tools"><button class="btn ghost" data-act="delperson">Remove person</button></div>'+
+        '</div>'+
+      '</div>';
+    }).join("");
+  }
+
+  // ---- Add person ----
+  function addPerson(){
+    var nameEl = document.getElementById("p-name");
+    var dateEl = document.getElementById("p-date");
+    var name = nameEl.value.trim();
+    if(!name) { nameEl.focus(); return; }
+    state.people.push({ id: uid(), name: name, date: dateEl.value || "", open: true, gifts: [] });
+    nameEl.value = ""; dateEl.value = "";
+    save(); render(); nameEl.focus();
+  }
+  document.getElementById("p-add").addEventListener("click", addPerson);
+  document.getElementById("p-name").addEventListener("keydown", function(e){ if(e.key==="Enter") addPerson(); });
+  document.getElementById("p-date").addEventListener("keydown", function(e){ if(e.key==="Enter") addPerson(); });
+
+  function findPerson(id){ for(var i=0;i<state.people.length;i++){ if(state.people[i].id===id) return state.people[i]; } return null; }
+
+  // ---- Delegated clicks ----
+  listEl.addEventListener("click", function(e){
+    var actEl = e.target.closest("[data-act]");
+    if(!actEl) return;
+    var act = actEl.getAttribute("data-act");
+    var personEl = e.target.closest(".person");
+    if(!personEl) return;
+    var p = findPerson(personEl.getAttribute("data-p"));
+    if(!p) return;
+
+    if(act === "expand"){ p.open = !p.open; save(); render(); return; }
+
+    if(act === "delperson"){
+      if(confirm('Remove "'+p.name+'" and all their gift ideas?')){
+        state.people = state.people.filter(function(x){ return x.id !== p.id; });
+        save(); render();
+      }
+      return;
+    }
+
+    if(act === "addgift"){
+      var box = actEl.closest(".add-gift");
+      var nm = box.querySelector(".g-name");
+      var cost = box.querySelector(".g-cost");
+      var note = box.querySelector(".g-note");
+      var name = nm.value.trim();
+      if(!name){ nm.focus(); return; }
+      p.gifts.push({ id: uid(), name: name, cost: cost.value ? Number(cost.value) : 0, note: note.value.trim(), done: false });
+      p.open = true;
+      save(); render();
+      // refocus the same person's gift name input
+      var again = listEl.querySelector('.person[data-p="'+p.id+'"] .g-name');
+      if(again) again.focus();
+      return;
+    }
+
+    var giftEl = e.target.closest(".gift");
+    if(!giftEl) return;
+    var gid = giftEl.getAttribute("data-g");
+    var g = null;
+    for(var i=0;i<p.gifts.length;i++){ if(p.gifts[i].id===gid){ g = p.gifts[i]; break; } }
+    if(!g) return;
+
+    if(act === "toggle"){ g.done = !g.done; save(); render(); }
+    if(act === "delgift"){
+      p.gifts = p.gifts.filter(function(x){ return x.id !== gid; });
+      save(); render();
+    }
+  });
+
+  // Enter-to-add inside gift inputs
+  listEl.addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    if(e.target.classList.contains("g-name") || e.target.classList.contains("g-cost") || e.target.classList.contains("g-note")){
+      var box = e.target.closest(".add-gift");
+      if(box) box.querySelector('[data-act="addgift"]').click();
+    }
+  });
+
+  // ---- Export / Import ----
+  document.getElementById("export").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "birthday-list-" + new Date().toISOString().split("T")[0] + ".json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  var importFileEl = document.getElementById("import-file");
+  document.getElementById("import").addEventListener("click", function(){ importFileEl.click(); });
+  importFileEl.addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        var imported = JSON.parse(evt.target.result);
+        if(!imported.people || !Array.isArray(imported.people)) throw new Error("Invalid format");
+        state = imported;
+        save(); render();
+        alert("List imported! " + imported.people.length + " people, " + 
+          imported.people.reduce(function(t,p){ return t + p.gifts.length; }, 0) + " gifts.");
+        importFileEl.value = "";
+      }catch(err){
+        alert("Failed to import: " + err.message);
+        importFileEl.value = "";
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  if(!canSave) document.getElementById("warn").style.display = "block";
+  render();
+})();
+</script>
+</body>
+</html>
